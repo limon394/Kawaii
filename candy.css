@@ -1,0 +1,221 @@
+:root {
+    --ui-pink: #ff748c;
+    --soft-pink: #fff5f7;
+    --soft-blue: #f0f7ff;
+    --border-pink: #ffdae9;
+    --pastel-blue: #e0f2fe;
+}
+body {
+    font-family: 'Quicksand', sans-serif;
+    background-color: #f8fbff;
+    color: #4b5563;
+}
+.font-pacifico { font-family: 'Pacifico', cursive; }
+
+.nav-link {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+}
+.nav-link:hover { background-color: var(--soft-pink); }
+.active-section { background-color: var(--soft-pink); font-weight: bold; color: var(--ui-pink); }
+
+.order-container {
+    background: white;
+    border-radius: 3rem;
+    padding: 2.5rem;
+    border: 1px solid rgba(255, 116, 140, 0.1);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.02);
+}
+
+.hero-carousel {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 450px;
+    margin: 0 auto;
+    border-radius: 3rem;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    border: 8px solid white;
+}
+.carousel-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.carousel-slide.active {
+    opacity: 1;
+    z-index: 10;
+}
+.carousel-image { width: 100%; height: 100%; object-fit: cover; }
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+}
+.calendar-day:hover { background: var(--soft-pink); color: var(--ui-pink); }
+.calendar-day.selected {
+    background: var(--ui-pink) !important;
+    color: white !important;
+}
+
+.kawaii-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border-radius: 1.2rem;
+    border: 1px solid #f1f5f9;
+    background: #f8fafc;
+    outline: none;
+    transition: border 0.3s;
+    color: #64748b;
+}
+.kawaii-input:focus { border-color: var(--border-pink); }
+
+.btn-principal {
+    background-color: var(--ui-pink);
+    color: white;
+    font-weight: bold;
+    padding: 1.2rem;
+    border-radius: 1.2rem;
+    transition: opacity 0.2s;
+    width: 100%;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade { animation: fadeIn 0.4s ease-out; }
+
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 24px;
+    border-radius: 50px;
+    color: white;
+    background: var(--ui-pink);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+.admin-card {
+    background: white;
+    border-radius: 2rem;
+    padding: 2rem;
+    border: 1px solid #f1f5f9;
+}
+
+.reference-box {
+    background: #fff5f7;
+    border: 2px dashed #ffdae9;
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    text-align: center;
+}
+.ticket-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.ticket{
+    width:340px;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    font-family:'Courier New', monospace;
+    box-shadow:0 0 20px rgba(0,0,0,.3);
+}
+
+.line{
+    border-top:2px dashed black;
+    margin:10px 0;
+}
+
+.barcode{
+    height:50px;
+    margin-top:10px;
+    background:repeating-linear-gradient(
+        90deg,
+        #000 0px,
+        #000 2px,
+        #fff 2px,
+        #fff 4px
+    );
+}
+
+.print-btn,
+.close-btn{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.print-btn{
+    background:black;
+    color:white;
+}
+
+.close-btn{
+    background:#ff748c;
+    color:white;
+}
+
+table {
+    width: 100%;
+    font-size: 12px;
+    text-align: left;
+}
+
+@media print{
+    body *{
+        visibility:hidden;
+    }
+    .ticket,
+    .ticket *{
+        visibility:visible;
+    }
+    .ticket{
+        position:absolute;
+        left:0;
+        top:0;
+        width:80mm;
+    }
+    .print-btn,
+    .close-btn{
+        display:none;
+    }
+}

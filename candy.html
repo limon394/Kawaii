@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kawaii Candy Shop | Administración y Pedidos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="bg-white/90 backdrop-blur-sm shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="showSection('nosotros')">
+                <span class="text-2xl">🍰</span>
+                <h1 class="text-xl font-pacifico text-[#ff748c]">Kawaii Candy Shop</h1>
+            </div>
+            <nav class="flex space-x-1 items-center">
+                <div onclick="showSection('nosotros')" id="btn-nosotros" class="nav-link active-section">Inicio</div>
+                <div onclick="showSection('catalogo')" id="btn-catalogo" class="nav-link">Menú</div>
+                <div onclick="showSection('pedidos')" id="btn-pedidos" class="nav-link text-[#ff748c] font-bold">¡Pedir!</div>
+                <div onclick="showSection('admin')" id="btn-admin" class="nav-link hidden">⚙️ Admin</div>
+                <button onclick="openAuthModal()" id="btn-login-header" class="nav-link border border-pink-100">Acceder</button>
+                <div id="user-pill" class="hidden flex items-center bg-pink-50 rounded-full px-4 py-1 gap-2">
+                    <span id="user-name" class="text-xs font-bold text-[#ff748c] uppercase"></span>
+                    <button onclick="logout()" class="text-gray-400 hover:text-red-400 text-xs font-bold">Salir</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        
+        <section id="nosotros" class="block space-y-8 animate-fade text-center">
+            <h2 class="text-4xl font-pacifico text-[#ff748c] mb-4">¡Endulzamos tu día! ✨</h2>
+            <div class="hero-carousel" id="hero-carousel"></div>
+            <div class="flex justify-center gap-4 mt-8">
+                <button onclick="showSection('catalogo')" class="bg-white text-[#ff748c] border border-pink-100 px-8 py-3 rounded-full font-bold shadow-sm hover:bg-pink-50 transition">Ver Menú</button>
+                <button onclick="showSection('pedidos')" class="bg-[#ff748c] text-white px-8 py-3 rounded-full font-bold shadow-md hover:opacity-90 transition">Hacer Pedido</button>
+            </div>
+        </section>
+
+        <section id="catalogo" class="hidden animate-fade">
+            <h2 class="text-3xl font-pacifico text-[#ff748c] text-center mb-12">Nuestros Tesoros Dulces</h2>
+            <div id="catalogo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+        </section>
+
+        <section id="pedidos" class="hidden animate-fade">
+            <div class="order-container max-w-6xl mx-auto space-y-12">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">🚀</span>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">¿Hambre ahora?</h2>
+                            <p class="text-gray-400 text-sm">Pedidos inmediatos para hoy mismo</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div onclick="redirectToRappi()" class="flex-1 bg-[#fff5f7] border border-pink-100 p-6 rounded-3xl flex items-center gap-4 cursor-pointer hover:shadow-md transition">
+                            <div class="bg-white p-4 rounded-2xl shadow-sm text-2xl">🛵</div>
+                            <div>
+                                <p class="text-[#ff748c] font-bold text-xl">A Domicilio</p>
+                                <p class="text-gray-400 text-xs">Pide por Rappi</p>
+                            </div>
+                        </div>
+                        <div onclick="selectStorePickup()" class="flex-1 bg-[#f0f7ff] border border-blue-100 p-6 rounded-3xl flex items-center gap-4 cursor-pointer hover:shadow-md transition">
+                            <div class="bg-white p-4 rounded-2xl shadow-sm text-2xl">🛍️</div>
+                            <div>
+                                <p class="text-[#4e97ff] font-bold text-xl">Recoger en Tienda</p>
+                                <p class="text-gray-400 text-xs">Pide y ven por él</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-50">
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <div class="lg:col-span-5 space-y-8">
+                        <div class="bg-white p-2">
+                            <div class="flex justify-between items-center mb-6 px-4">
+                                <button onclick="changeMonth(-1)" class="text-[#ff748c] text-xl">◀</button>
+                                <div class="text-center">
+                                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest flex items-center justify-center gap-1">📅 Elige la fecha</p>
+                                    <span id="month-label" class="text-lg font-bold text-gray-700"></span>
+                                </div>
+                                <button onclick="changeMonth(1)" class="text-[#ff748c] text-xl">▶</button>
+                            </div>
+                            <div id="calendar-grid" class="calendar-grid px-2"></div>
+                        </div>
+
+                        <div class="bg-[#fff5f7] p-8 rounded-[2.5rem] border border-[#ffdae9]">
+                            <h4 class="font-bold text-[#ff748c] flex items-center gap-2 mb-4 text-sm uppercase tracking-wider">📋 CONDICIONES DE PAGO</h4>
+                            <ul class="text-xs text-gray-600 space-y-4">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-[#ff748c]">•</span>
+                                    <span><strong>Anticipación:</strong> Mínimo 1 semana para pedidos pequeños.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-[#ff748c]">•</span>
+                                    <span><strong>Personalizados:</strong> Mínimo 2 semanas de anticipación.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-[#ff748c]">•</span>
+                                    <span><strong>Referencia:</strong> Sube una imagen si quieres un diseño específico.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-[#ff748c]">•</span>
+                                    <span><strong>Pagos:</strong> En pedidos largos el tiempo de espera para realizar el pago es de 1 día.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 space-y-6">
+                        <h3 class="text-2xl font-bold text-[#ff748c]">✨ Detalles de tu Pedido</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-4">
+                                <input type="text" id="order-name" placeholder="Tu Nombre Completo" class="kawaii-input">
+                                <input type="text" id="order-whatsapp" placeholder="WhatsApp (10 dígitos)" class="kawaii-input">
+                                <input type="time" id="order-time" class="kawaii-input">
+                            </div>
+
+                            <div class="space-y-4">
+                                <select id="order-product" class="kawaii-input"></select>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-gray-400 ml-2">Selecciona Método de Pago</label>
+                                    <select id="order-payment" class="kawaii-input" onchange="toggleAccountDisplay()">
+                                        <option value="sucursal">Pago contra entrega en sucursal</option>
+                                        <option value="transferencia">Transferencia Bancaria</option>
+                                        <option value="tarjeta">Tarjeta Crédito/Débito / PayPal</option>
+                                    </select>
+                                    
+                                    <div id="paypal-button-container" class="mt-4 hidden"></div>
+                                    
+                                    <div id="account-info" class="hidden mt-2 p-4 bg-blue-50 border border-blue-100 rounded-2xl animate-fade space-y-3">
+                                        <div>
+                                            <p class="text-[10px] text-blue-400 font-bold uppercase mb-1">🏦 Datos de Cuenta:</p>
+                                            <p id="display-acc-number" class="text-sm font-bold text-blue-700"></p>
+                                        </div>
+                                        <div class="border-t border-blue-100 pt-2">
+                                            <p class="text-[10px] text-blue-400 font-bold uppercase mb-1">🧾 Subir Comprobante:</p>
+                                            <input type="file" id="order-payment-proof" accept="image/*" class="text-[10px] text-gray-500 w-full">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                            <div class="reference-box">
+                                <p class="text-[10px] text-[#ff748c] font-bold mb-2 uppercase">📸 IMAGEN DE REFERENCIA (OPCIONAL):</p>
+                                <input type="file" id="order-ref-img" accept="image/*" class="text-[10px] text-gray-500 w-full mb-1">
+                                <p class="text-[9px] text-gray-400 italic">Sube una foto de cómo quieres tu postre.</p>
+                            </div>
+                            <textarea id="order-notes" placeholder="¿Notas especiales o sabores?" class="kawaii-input h-full min-h-[100px] resize-none"></textarea>
+                        </div>
+
+                        <button id="btn-submit-normal" onclick="submitOrder()" class="btn-principal shadow-lg py-5 text-xl">Finalizar y Generar Ticket 💖</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin" class="hidden animate-fade">
+            <h2 class="text-3xl font-pacifico text-[#ff748c] text-center mb-8">Panel de Control Mágico ⚙️</h2>
+            
+            <div class="max-w-7xl mx-auto mb-10">
+                <div class="admin-card bg-pink-50/50 border-pink-100">
+                    <h3 class="text-xl font-bold mb-4 text-gray-700 flex items-center gap-2">🏦 Ajustes de Pago</h3>
+                    <div class="flex flex-col md:flex-row gap-4 items-end">
+                        <div class="flex-1 w-full">
+                            <label class="text-xs font-bold text-gray-400 ml-1">Número de Cuenta para Transferencias:</label>
+                            <input type="text" id="admin-acc-number" placeholder="Ej: CLABE o Número de Tarjeta" class="kawaii-input">
+                        </div>
+                        <button onclick="updateSettings()" class="bg-[#ff748c] text-white px-8 py-4 rounded-2xl font-bold hover:opacity-90 transition">Actualizar Cuenta</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="space-y-6">
+                    <div class="admin-card">
+                        <h3 class="text-xl font-bold mb-6 text-gray-700 flex items-center gap-2">🍰 Gestión de Menú</h3>
+                        <div class="space-y-4">
+                            <input type="text" id="admin-p-name" placeholder="Nombre del postre" class="kawaii-input">
+                            <input type="number" id="admin-p-price" placeholder="Precio ($)" class="kawaii-input">
+                            <textarea id="admin-p-desc" placeholder="Breve descripción del postre" class="kawaii-input h-24 resize-none"></textarea>
+                            <div class="p-4 border-2 border-dashed border-pink-100 rounded-2xl bg-pink-50/30 text-center">
+                                <input type="file" id="admin-p-img" accept="image/*" class="text-xs text-gray-500 w-full">
+                            </div>
+                            <button onclick="addProduct()" class="btn-principal">Publicar en Menú</button>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <h3 class="text-xl font-bold mb-4 text-gray-700">Productos en Catálogo</h3>
+                        <div id="admin-list" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="admin-card">
+                        <h3 class="text-xl font-bold mb-6 text-gray-700 flex items-center gap-2">🖼️ Imágenes de Inicio</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border-2 border-dashed border-blue-100 rounded-2xl bg-blue-50/30 text-center">
+                                <input type="file" id="admin-c-img" accept="image/*" class="text-xs text-gray-500 w-full">
+                            </div>
+                            <button onclick="addCarouselImage()" class="w-full bg-[#4e97ff] text-white font-bold p-4 rounded-2xl hover:opacity-90">Subir al Inicio</button>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <h3 class="text-xl font-bold mb-4 text-gray-700">Carrusel Actual</h3>
+                        <div id="admin-carousel-list" class="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="auth-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-[3rem] max-w-md w-full shadow-2xl animate-fade p-8">
+            <h3 class="text-2xl font-pacifico text-[#ff748c] text-center mb-6">Acceso Mágico</h3>
+            <div class="space-y-5 text-center">
+                <input type="text" id="auth-user" placeholder="Nombre de usuario" class="kawaii-input">
+                <input type="password" id="auth-pass" placeholder="Contraseña" class="kawaii-input">
+                <select id="auth-role" class="kawaii-input text-center">
+                    <option value="cliente">Cliente</option>
+                    <option value="admin">Administrador</option>
+                </select>
+                <button onclick="handleAuth()" class="btn-principal py-4 text-lg">Acceder</button>
+                <button onclick="closeModal()" class="w-full text-gray-400 text-xs font-bold mt-2">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ticket-modal" id="ticket-modal">
+        <div class="ticket">
+            <h1 class="text-center font-bold text-lg">Kawaii Candy Shop</h1>
+            <div style="text-align:center;font-size:13px;">TICKET DE COMPRA</div>
+            <div class="line"></div>
+            <div style="font-size:13px;line-height:1.6;">
+                <div>CLIENTE: <span id="t-client"></span></div>
+                <div>TEL: <span id="t-phone"></span></div>
+                <div>FECHA: <span id="t-date"></span></div>
+                <div>HORA: <span id="t-hour"></span></div>
+                <div>PAGO: <span id="t-payment"></span></div>
+            </div>
+            <div class="line"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>CANT</th>
+                        <th>PRODUCTO</th>
+                        <th>P.UNI</th>
+                        <th>TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody id="ticket-products"></tbody>
+            </table>
+            <div class="line"></div>
+            <div style="text-align:right;font-size:14px;">
+                <div>SUBTOTAL: $<span id="t-sub"></span></div>
+                <div>IVA: $<span id="t-iva"></span></div>
+                <div style="font-size:24px;font-weight:bold;">TOTAL: $<span id="t-total"></span></div>
+                <div>EFECTIVO: $<span id="t-cash"></span></div>
+                <div>CAMBIO: $<span id="t-change"></span></div>
+                <div>NOTAS: <span id="t-notes"></span></div>
+            </div>
+            <div class="line"></div>
+            <div style="text-align:center;font-size:13px;">¡Gracias por tu compra! 💖</div>
+            <div class="barcode"></div>
+            <button onclick="window.print()" class="print-btn">Imprimir Ticket</button>
+            <button onclick="closeTicket()" class="close-btn">Cerrar</button>
+        </div>
+    </div>
+
+    <script src="https://www.paypal.com/sdk/js?client-id=TU_CLIENT_ID&currency=MXN"></script>
+    <script src="script.js"></script>
+</body>
+</html>
