@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kawaii Candy Shop | Administración y Pedidos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ui-pink: #ff748c;
+            --soft-pink: #fff5f7;
+            --soft-blue: #f0f7ff;
+            --border-pink: #ffdae9;
+            --pastel-blue: #e0f2fe;
+        }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f8fbff;
+            color: #4b5563;
+        }
+        .font-pacifico { font-family: 'Pacifico', cursive; }
+        
+        .nav-link {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+        }
+        .nav-link:hover { background-color: var(--soft-pink); }
+        .active-section { background-color: var(--soft-pink); font-weight: bold; color: var(--ui-pink); }
+
+        .order-container {
+            background: white;
+            border-radius: 3rem;
+            padding: 2.5rem;
+            border: 1px solid rgba(255, 116, 140, 0.1);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.02);
+        }
+
+        .hero-carousel {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 450px;
+            margin: 0 auto;
+            border-radius: 3rem;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 8px solid white;
+        }
+        .carousel-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .carousel-slide.active {
+            opacity: 1;
+            z-index: 10;
+        }
+        .carousel-image { width: 100%; height: 100%; object-fit: cover; }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .calendar-day:hover { background: var(--soft-pink); color: var(--ui-pink); }
+        .calendar-day.selected {
+            background: var(--ui-pink) !important;
+            color: white !important;
+        }
+
+        .kawaii-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border-radius: 1.2rem;
+            border: 1px solid #f1f5f9;
+            background: #f8fafc;
+            outline: none;
+            transition: border 0.3s;
+            color: #64748b;
+        }
+        .kawaii-input:focus { border-color: var(--border-pink); }
+
+        .btn-principal {
+            background-color: var(--ui-pink);
+            color: white;
+            font-weight: bold;
+            padding: 1.2rem;
+            border-radius: 1.2rem;
+            transition: opacity 0.2s;
+            width: 100%;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade { animation: fadeIn 0.4s ease-out; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: white;
+            background: var(--ui-pink);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+
+        .admin-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid #f1f5f9;
+        }
+
+        .reference-box {
+            background: #fff5f7;
+            border: 2px dashed #ffdae9;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .ticket-modal{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,.7);
+            display:none;
+            justify-content:center;
+            align-items:center;
+            z-index:9999;
+        }
+
+        .ticket{
+            width:340px;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            font-family:'Courier New', monospace;
+            box-shadow:0 0 20px rgba(0,0,0,.3);
+        }
+
+        .line{
+            border-top:2px dashed black;
+            margin:10px 0;
+        }
+
+        .barcode{
+            height:50px;
+            margin-top:10px;
+            background:repeating-linear-gradient(
+                90deg,
+                #000 0px,
+                #000 2px,
+                #fff 2px,
+                #fff 4px
+            );
+        }
+
+        .print-btn,
+        .close-btn{
+            width:100%;
+            margin-top:10px;
+            padding:12px;
+            border:none;
+            border-radius:8px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .print-btn{
+            background:black;
+            color:white;
+        }
+
+        .close-btn{
+            background:#ff748c;
+            color:white;
+        }
+
+        table {
+            width: 100%;
+            font-size: 12px;
+            text-align: left;
+        }
+
+        @media print{
+            body *{
+                visibility:hidden;
+            }
+            .ticket,
+            .ticket *{
+                visibility:visible;
+            }
+            .ticket{
+                position:absolute;
+                left:0;
+                top:0;
+                width:80mm;
+            }
+            .print-btn,
+            .close-btn{
+                display:none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="bg-white/90 backdrop-blur-sm shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="showSection('nosotros')">
+                <span class="text-2xl">🍰</span>
+                <h1 class="text-xl font-pacifico text-[#ff748c]">Kawaii Candy Shop</h1>
+            </div>
+            <nav class="flex space-x-1 items-center">
+                <div onclick="showSection('nosotros')" id="btn-nosotros" class="nav-link active-section">Inicio</div>
+                <div onclick="showSection('catalogo')" id="btn-catalogo" class="nav-link">Menú</div>
+                <div onclick="showSection('pedidos')" id="btn-pedidos" class="nav-link text-[#ff748c] font-bold">¡Pedir!</div>
+                <div onclick="showSection('admin')" id="btn-admin" class="nav-link hidden">⚙️ Admin</div>
+                <button onclick="openAuthModal()" id="btn-login-header" class="nav-link border border-pink-100">Acceder</button>
+                <div id="user-pill" class="hidden flex items-center bg-pink-50 rounded-full px-4 py-1 gap-2">
+                    <span id="user-name" class="text-xs font-bold text-[#ff748c] uppercase"></span>
+                    <button onclick="logout()" class="text-gray-400 hover:text-red-400 text-xs font-bold">
+                     Salir
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        
+        <section id="nosotros" class="block space-y-8 animate-fade text-center">
+            <h2 class="text-4xl font-pacifico text-[#ff748c] mb-4">¡Endulzamos tu día! ✨</h2>
+            <div class="hero-carousel" id="hero-carousel"></div>
+            <div class="flex justify-center gap-4 mt-8">
+                <button onclick="showSection('catalogo')" class="bg-white text-[#ff748c] border border-pink-100 px-8 py-3 rounded-full font-bold shadow-sm hover:bg-pink-50 transition">Ver Menú</button>
+                <button onclick="showSection('pedidos')" class="bg-[#ff748c] text-white px-8 py-3 rounded-full font-bold shadow-md hover:opacity-90 transition">Hacer Pedido</button>
+            </div>
+        </section>
+
+        <section id="catalogo" class="hidden animate-fade">
+            <h2 class="text-3xl font-pacifico text-[#ff748c] text-center mb-12">Nuestros Tesoros Dulces</h2>
+            <div id="catalogo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+        </section>
+
+        <section id="pedidos" class="hidden animate-fade">
+            <div class="order-container max-w-6xl mx-auto space-y-12">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">🚀</span>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">¿Hambre ahora?</h2>
+                            <p class="text-gray-400 text-sm">Pedidos inmediatos para hoy mismo</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div onclick="redirectToRappi()" class="flex-1 bg-[#fff5f7] border border-pink-100 p-6 rounded-3xl flex items-center gap-4 cursor-pointer hover:shadow-md transition">
+                            <div class="bg-white p-4 rounded-2xl shadow-sm text-2xl">🛵</div>
+                            <div>
+                                <p class="text-[#ff748c] font-bold text-xl">A Domicilio</p>
+                                <p class="text-gray-400 text-xs">Pide por Rappi</p>
+                            </div>
+                        </div>
+                        <div onclick="selectStorePickup()" class="flex-1 bg-[#f0f7ff] border border-blue-100 p-6 rounded-3xl flex items-center gap-4 cursor-pointer hover:shadow-md transition">
+                            <div class="bg-white p-4 rounded-2xl shadow-sm text-2xl">🛍️</div>
+                            <div>
+                                <p class="text-[#4e97ff] font-bold text-xl">Recoger en Tienda</p>
+                                <p class="text-gray-400 text-xs">Pide y ven por él</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-50">
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <div class="lg:col-span-5 space-y-8">
+                        <div class="bg-white p-2">
+                            <div class="flex justify-between items-center mb-6 px-4">
+                                <button onclick="changeMonth(-1)" class="text-[#ff748c] text-xl">◀</button>
+                                <div class="text-center">
+                                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest flex items-center justify-center gap-1">📅 Elige la fecha</p>
+                                    <span id="month-label" class="text-lg font-bold text-gray-700"></span>
+                                </div>
+                                <button onclick="changeMonth(1)" class="text-[#ff748c] text-xl">▶</button>
+                            </div>
+                            <div id="calendar-grid" class="calendar-grid px-2"></div>
+                        </div>
+
+                        <div class="bg-[#fff5f7] p-8 rounded-[2.5rem] border border-[#ffdae9]">
+                            <h4 class="font-bold text-[#ff748c] flex items-center gap-2 mb-4 text-sm uppercase tracking-wider">📋 CONDICIONES DE PAGO</h4>
+                            <ul class="text-xs text-gray-600 space-y-4">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-[#ff748c]">•</span>
+                                    <span><strong>Anticipación:</strong> Mínimo 1 semana para pedidos pequeños.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-[#ff748c]">•</span>
+                                    <span><strong>Personalizados:</strong> Mínimo 2 semanas de anticipación.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-[#ff748c]">•</span>
+                                    <span><strong>Referencia:</strong> Sube una imagen si quieres un diseño específico.</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-[#ff748c]">•</span>
+                                    <span><strong>Pagos:</strong> En pedidos largos el tiempo de espera para realizar el pago es de 1 día.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 space-y-6">
+                        <h3 class="text-2xl font-bold text-[#ff748c]">✨ Detalles de tu Pedido</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-4">
+                                <input type="text" id="order-name" placeholder="Tu Nombre Completo" class="kawaii-input">
+                                <input type="text" id="order-whatsapp" placeholder="WhatsApp (10 dígitos)" class="kawaii-input">
+                                <input type="time" id="order-time" class="kawaii-input">
+                            </div>
+
+                            <div class="space-y-4">
+                                <select id="order-product" class="kawaii-input"></select>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-bold text-gray-400 ml-2">Selecciona Método de Pago</label>
+                                    <select id="order-payment" class="kawaii-input" onchange="toggleAccountDisplay()">
+                                        <option value="sucursal">Pago contra entrega en sucursal</option>
+                                        <option value="transferencia">Transferencia Bancaria</option>
+                                        <option value="tarjeta">PayPal</option>
+                                    </select>
+                                    
+                                    <div id="paypal-button-container" class="mt-4 hidden"></div>
+                                    
+                                    <div id="account-info" class="hidden mt-2 p-4 bg-blue-50 border border-blue-100 rounded-2xl animate-fade space-y-3">
+                                        <div>
+                                            <p class="text-[10px] text-blue-400 font-bold uppercase mb-1">🏦 Datos de Cuenta:</p>
+                                            <p id="display-acc-number" class="text-sm font-bold text-blue-700"></p>
+                                        </div>
+                                        <div class="border-t border-blue-100 pt-2">
+                                            <p class="text-[10px] text-blue-400 font-bold uppercase mb-1">🧾 Subir Comprobante:</p>
+                                            <input type="file" id="order-payment-proof" accept="image/*" class="text-[10px] text-gray-500 w-full">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                            <div class="reference-box">
+                                <p class="text-[10px] text-[#ff748c] font-bold mb-2 uppercase">📸 IMAGEN DE REFERENCIA (OPCIONAL):</p>
+                                <input type="file" id="order-ref-img" accept="image/*" class="text-[10px] text-gray-500 w-full mb-1">
+                                <p class="text-[9px] text-gray-400 italic">Sube una foto de cómo quieres tu postre.</p>
+                            </div>
+                            <textarea id="order-notes" placeholder="¿Notas especiales o sabores?" class="kawaii-input h-full min-h-[100px] resize-none"></textarea>
+                        </div>
+
+                        <button id="btn-submit-normal" onclick="submitOrder()" class="btn-principal shadow-lg py-5 text-xl">Finalizar y Generar Ticket 💖</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin" class="hidden animate-fade">
+            <h2 class="text-3xl font-pacifico text-[#ff748c] text-center mb-8">Panel de Control Mágico ⚙️</h2>
+            
+            <div class="max-w-7xl mx-auto mb-10">
+                <div class="admin-card bg-pink-50/50 border-pink-100">
+                    <h3 class="text-xl font-bold mb-4 text-gray-700 flex items-center gap-2">🏦 Ajustes de Pago</h3>
+                    <div class="flex flex-col md:flex-row gap-4 items-end">
+                        <div class="flex-1 w-full">
+                            <label class="text-xs font-bold text-gray-400 ml-1">Número de Cuenta para Transferencias:</label>
+                            <input type="text" id="admin-acc-number" placeholder="Ej: CLABE o Número de Tarjeta" class="kawaii-input">
+                        </div>
+                        <button onclick="updateSettings()" class="bg-[#ff748c] text-white px-8 py-4 rounded-2xl font-bold hover:opacity-90 transition">Actualizar Cuenta</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div class="space-y-6">
+                    <div class="admin-card">
+                        <h3 class="text-xl font-bold mb-6 text-gray-700 flex items-center gap-2">🍰 Gestión de Menú</h3>
+                        <div class="space-y-4">
+                            <input type="text" id="admin-p-name" placeholder="Nombre del postre" class="kawaii-input">
+                            <input type="number" id="admin-p-price" placeholder="Precio ($)" class="kawaii-input">
+                            <textarea id="admin-p-desc" placeholder="Breve descripción del postre" class="kawaii-input h-24 resize-none"></textarea>
+                            <div class="p-4 border-2 border-dashed border-pink-100 rounded-2xl bg-pink-50/30 text-center">
+                                <input type="file" id="admin-p-img" accept="image/*" class="text-xs text-gray-500 w-full">
+                            </div>
+                            <button onclick="addProduct()" class="btn-principal">Publicar en Menú</button>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <h3 class="text-xl font-bold mb-4 text-gray-700">Productos en Catálogo</h3>
+                        <div id="admin-list" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="admin-card">
+                        <h3 class="text-xl font-bold mb-6 text-gray-700 flex items-center gap-2">🖼️ Imágenes de Inicio</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 border-2 border-dashed border-blue-100 rounded-2xl bg-blue-50/30 text-center">
+                                <input type="file" id="admin-c-img" accept="image/*" class="text-xs text-gray-500 w-full">
+                            </div>
+                            <button onclick="addCarouselImage()" class="w-full bg-[#4e97ff] text-white font-bold p-4 rounded-2xl hover:opacity-90">Subir al Inicio</button>
+                        </div>
+                    </div>
+                    <div class="admin-card">
+                        <h3 class="text-xl font-bold mb-4 text-gray-700">Carrusel Actual</h3>
+                        <div id="admin-carousel-list" class="grid grid-cols-2 gap-4 max-h-96 overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto mt-10">
+                <div class="admin-card">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-700 flex items-center gap-2">📜 Historial de Pedidos Recientes</h3>
+                        <button onclick="clearOrderHistory()" class="text-xs font-bold text-red-400 hover:text-red-500 bg-red-50 px-3 py-1.5 rounded-full transition">Limpiar Historial</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-xs text-left text-gray-600">
+                            <thead class="bg-gray-50 text-gray-400 uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-3">Fecha/Hora</th>
+                                    <th class="p-3">Cliente</th>
+                                    <th class="p-3">WhatsApp</th>
+                                    <th class="p-3">Producto</th>
+                                    <th class="p-3">Método Pago</th>
+                                    <th class="p-3">Total</th>
+                                    <th class="p-3">Notas</th>
+                                    <th class="p-3 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-history" class="divide-y divide-gray-100">
+                                </tbody>
+                        </table>
+                        <div id="history-empty-state" class="text-center py-8 text-gray-400 hidden">
+                            No hay pedidos registrados en el historial aún 🍭
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="auth-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-[3rem] max-w-md w-full shadow-2xl animate-fade p-8">
+            <h3 class="text-2xl font-pacifico text-[#ff748c] text-center mb-6">Acceso Mágico</h3>
+            <div class="space-y-5 text-center">
+                <input type="text" id="auth-user" placeholder="Nombre de usuario" class="kawaii-input">
+                <input type="password" id="auth-pass" placeholder="Contraseña" class="kawaii-input">
+                <select id="auth-role" class="kawaii-input text-center">
+                    <option value="cliente">Cliente</option>
+                    <option value="admin">Administrador</option>
+                </select>
+                <button onclick="handleAuth()" class="btn-principal py-4 text-lg">Acceder</button>
+                <button onclick="closeModal()" class="w-full text-gray-400 text-xs font-bold mt-2">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ticket-modal" id="ticket-modal">
+        <div class="ticket">
+            <h1 class="text-center font-bold text-lg">Kawaii Candy Shop</h1>
+            <div style="text-align:center;font-size:13px;">TICKET DE COMPRA</div>
+            <div class="line"></div>
+            <div style="font-size:13px;line-height:1.6;">
+                <div>CLIENTE: <span id="t-client"></span></div>
+                <div>TEL: <span id="t-phone"></span></div>
+                <div>FECHA: <span id="t-date"></span></div>
+                <div>HORA: <span id="t-hour"></span></div>
+                <div>PAGO: <span id="t-payment"></span></div>
+            </div>
+            <div class="line"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>CANT</th>
+                        <th>PRODUCTO</th>
+                        <th>P.UNI</th>
+                        <th>TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody id="ticket-products"></tbody>
+            </table>
+            <div class="line"></div>
+            <div style="text-align:right;font-size:14px;">
+                <div>SUBTOTAL: $<span id="t-sub"></span></div>
+                <div>IVA: $<span id="t-iva"></span></div>
+                <div style="font-size:24px;font-weight:bold;">TOTAL: $<span id="t-total"></span></div>
+                <div>EFECTIVO: $<span id="t-cash"></span></div>
+                <div>CAMBIO: $<span id="t-change"></span></div>
+                <div>NOTAS: <span id="t-notes"></span></div>
+            </div>
+            <div class="line"></div>
+            <div style="text-align:center;font-size:13px;">¡Gracias por tu compra! 💖</div>
+            <div class="barcode"></div>
+            <button onclick="window.print()" class="print-btn">Imprimir Ticket</button>
+            <button onclick="closeTicket()" class="close-btn">Cerrar</button>
+        </div>
+    </div>
+
+    <script src="https://www.paypal.com/sdk/js?client-id=TU_CLIENT_ID&currency=MXN"></script>
+    <script>
+        const ADMIN_PASSWORD = "kawaii2026";
+        
+        let db = {
+            settings: {
+                accountNumber: "Banco Kawaii: 1234 5678 9012"
+            },
+            menu: [
+                { id: 1, name: 'Pastel Oreo', price: 50, img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400' },
+                { id: 2, name: 'Muffin Blueberry', price: 50, img: 'https://images.unsplash.com/photo-1558401391-7899b4bd5bbf?w=400' },
+                { id: 3, name: 'Tarta Frutos Rojos', price: 50, img: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=400' }
+            ],
+            carousel: [
+                { id: 101, img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=1200" },
+                { id: 102, img: "https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=1200" }
+            ],
+            orders: [] // Espacio reservado dentro de la base de datos local para el Historial
+        };
+
+        let currentMonth = 4;
+        let currentYear = 2026;
+        let selectedDay = 15;
+        let carouselInterval;
+
+        function logout() {
+            document.getElementById('user-pill').classList.add('hidden');
+            document.getElementById('btn-login-header').classList.remove('hidden');
+            document.getElementById('btn-admin').classList.add('hidden');
+            document.getElementById('user-name').innerText = "";
+            showToast("Sesión cerrada 💖");
+            showSection('nosotros');
+        }
+
+        function handleAuth() {
+            const u = document.getElementById('auth-user').value;
+            const p = document.getElementById('auth-pass').value;
+            const r = document.getElementById('auth-role').value;
+
+            if(!u){
+                return showToast("Escribe tu nombre");
+            }
+
+            if(r === "admin" && p !== ADMIN_PASSWORD){
+                return showToast("Contraseña incorrecta");
+            }
+
+            document.getElementById('user-pill').classList.remove('hidden');
+            document.getElementById('user-name').innerText = u;
+            document.getElementById('btn-login-header').classList.add('hidden');
+
+            if(r === 'admin'){
+                document.getElementById('btn-admin').classList.remove('hidden');
+            }
+
+            closeModal();
+            showToast(`Bienvenid@ ✨`);
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById(id);
+            if(target) target.classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active-section'));
+            const btn = document.getElementById('btn-' + id); 
+            if(btn) btn.classList.add('active-section');
+            
+            if(id === 'catalogo') renderCatalog();
+            if(id === 'admin') { 
+                renderAdmin(); 
+                renderAdminCarousel(); 
+                renderOrdersHistory(); // Renderizar el historial al abrir admin
+                document.getElementById('admin-acc-number').value = db.settings.accountNumber;
+            }
+            if(id === 'pedidos') { 
+                renderCalendar(); 
+                updateProductSelect(); 
+                toggleAccountDisplay();
+            }
+            if(id === 'nosotros') renderCarousel();
+        }
+
+        // LÓGICA DE REDIRECCIÓN A RAPPI
+        function redirectToRappi() {
+            showToast("Redirigiendo a nuestra tienda en Rappi... 🛵");
+            setTimeout(() => {
+                window.open("https://www.rappi.com.mx/", "_blank");
+            }, 1000);
+        }
+
+        function selectStorePickup() {
+            showToast("¡Excelente! Completa los detalles aquí abajo 👇");
+            document.getElementById('order-payment').value = 'sucursal';
+            toggleAccountDisplay();
+        }
+
+        function toggleAccountDisplay() {
+            const method = document.getElementById('order-payment').value;
+            const infoBox = document.getElementById('account-info');
+            const displayAcc = document.getElementById('display-acc-number');
+            const paypalContainer = document.getElementById('paypal-button-container');
+            const btnSubmit = document.getElementById('btn-submit-normal');
+            
+            infoBox.classList.add('hidden');
+            paypalContainer.classList.add('hidden');
+            btnSubmit.classList.remove('hidden');
+
+            if(method === 'transferencia') {
+                displayAcc.innerText = db.settings.accountNumber;
+                infoBox.classList.remove('hidden');
+            } else if (method === 'tarjeta') {
+                paypalContainer.classList.remove('hidden');
+                btnSubmit.classList.add('hidden'); 
+                initPayPalButton();
+            }
+        }
+
+        function updateSettings() {
+            const acc = document.getElementById('admin-acc-number').value;
+            if(!acc) return showToast("Dinos qué poner en el número de cuenta");
+            db.settings.accountNumber = acc;
+            saveDB();
+            showToast("Número de cuenta actualizado correctamente 🏦");
+        }
+
+        function renderCarousel() {
+            const container = document.getElementById('hero-carousel');
+            if(carouselInterval) clearInterval(carouselInterval);
+            if(!container) return;
+
+            if(db.carousel.length === 0){
+                container.innerHTML = `
+                    <div class="w-full h-full flex items-center justify-center bg-pink-50 text-pink-400 text-xl font-bold">
+                        Sin imágenes
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = db.carousel.map((s, i) => `
+                <div class="carousel-slide ${i === 0 ? 'active' : ''}">
+                    <img src="${s.img}" class="carousel-image">
+                </div>
+            `).join('');
+            
+            let idx = 0;
+            carouselInterval = setInterval(() => {
+                const slides = document.querySelectorAll('.carousel-slide');
+                if(!slides.length) return;
+                slides[idx].classList.remove('active');
+                idx = (idx + 1) % slides.length;
+                slides[idx].classList.add('active');
+            }, 5000);
+        }
+
+        function renderAdminCarousel() {
+            const list = document.getElementById('admin-carousel-list');
+            list.innerHTML = db.carousel.map(c => `
+                <div class="relative group rounded-xl overflow-hidden border border-gray-100 h-24">
+                    <img src="${c.img}" class="w-full h-full object-cover">
+                    <button onclick="removeCarouselImage(${c.id})" class="absolute top-1 right-1 bg-white/80 rounded-full w-6 h-6 text-red-500 text-xs font-bold shadow-sm">✕</button>
+                </div>
+            `).join('');
+        }
+
+        async function addCarouselImage() {
+            const fileInput = document.getElementById('admin-c-img');
+            if(!fileInput.files[0]) return showToast("Elige una imagen");
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                db.carousel.push({ id: Date.now(), img: e.target.result });
+                saveDB();
+                renderAdminCarousel();
+                fileInput.value = '';
+                showToast("¡Imagen agregada!");
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+
+        function removeCarouselImage(id) {
+            db.carousel = db.carousel.filter(c => c.id !== id);
+            saveDB();
+            renderAdminCarousel();
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalogo-grid');
+            grid.innerHTML = db.menu.map(m => `
+                <div class="bg-white p-5 rounded-[2.5rem] shadow-sm border border-gray-50 group hover:scale-[1.02] transition-transform">
+                    <img src="${m.img}" class="w-full aspect-square object-cover rounded-3xl mb-4 shadow-sm">
+                    <h3 class="font-bold text-gray-700">${m.name}</h3>
+                    <div class="flex justify-between items-center mt-4">
+                        <span class="text-[#ff748c] font-bold text-lg">$${m.price}</span>
+                        <button onclick="showSection('pedidos')" class="bg-pink-50 text-[#ff748c] px-5 py-2 rounded-full text-xs font-bold hover:bg-pink-100 transition">Pedir</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateProductSelect() {
+            const select = document.getElementById('order-product');
+            if(select) select.innerHTML = db.menu.map(m => `<option>${m.name} ($${m.price})</option>`).join('');
+        }
+
+        async function addProduct() {
+            const name = document.getElementById('admin-p-name').value;
+            const price = document.getElementById('admin-p-price').value;
+            const fileInput = document.getElementById('admin-p-img');
+            if(!name || !price) return showToast("Faltan datos");
+            
+            if(fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    db.menu.unshift({ id: Date.now(), name, price: parseFloat(price), img: e.target.result });
+                    saveDB();
+                    renderAdmin();
+                    clearAdminInputs();
+                    showToast("¡Postre añadido!");
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                db.menu.unshift({ id: Date.now(), name, price: parseFloat(price), img: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=400' });
+                saveDB();
+                renderAdmin();
+                clearAdminInputs();
+                showToast("¡Postre añadido!");
+            }
+        }
+
+        function clearAdminInputs() {
+            document.getElementById('admin-p-name').value = '';
+            document.getElementById('admin-p-price').value = '';
+            document.getElementById('admin-p-desc').value = '';
+            document.getElementById('admin-p-img').value = '';
+        }
+
+        function renderAdmin() {
+            const list = document.getElementById('admin-list');
+            list.innerHTML = db.menu.map(m => `
+                <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-2xl border border-gray-100">
+                    <img src="${m.img}" class="w-12 h-12 rounded-xl object-cover">
+                    <div class="flex-1">
+                        <p class="font-bold text-gray-700 text-xs">${m.name}</p>
+                    </div>
+                    <button onclick="removeProduct(${m.id})" class="text-gray-300 hover:text-red-400 p-2 text-xs">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function removeProduct(id) {
+            db.menu = db.menu.filter(m => m.id !== id);
+            saveDB();
+            renderAdmin();
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const label = document.getElementById('month-label');
+            const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            if(label) label.innerText = `${months[currentMonth]} / ${currentYear}`;
+            if(grid) {
+                grid.innerHTML = '';
+                const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+                for(let i=1; i<=daysInMonth; i++) {
+                    const day = document.createElement('div');
+                    day.className = `calendar-day ${i === selectedDay ? 'selected' : 'text-gray-400'}`;
+                    day.innerText = i;
+                    day.onclick = () => { selectedDay = i; renderCalendar(); };
+                    grid.appendChild(day);
+                }
+            }
+        }
+
+        function changeMonth(dir) {
+            currentMonth += dir;
+            if(currentMonth < 0) { currentMonth=11; currentYear--; }
+            if(currentMonth > 11) { currentMonth=0; currentYear++; }
+            renderCalendar();
+        }
+
+        function showToast(m) {
+            const t = document.createElement('div');
+            t.className = 'toast show'; t.innerText = m;
+            document.body.appendChild(t);
+            setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3000);
+        }
+
+        function openAuthModal() { document.getElementById('auth-modal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+        
+        function openTicket(data){
+            document.getElementById("t-notes").textContent = data.notes || "Ninguna";
+            document.getElementById("ticket-modal").style.display = "flex";
+
+            document.getElementById("t-client").textContent = data.client;
+            document.getElementById("t-phone").textContent = data.phone;
+            document.getElementById("t-date").textContent = data.date;
+            document.getElementById("t-hour").textContent = data.hour;
+            document.getElementById("t-payment").textContent = data.payment.toUpperCase();
+
+            document.getElementById("t-sub").textContent = data.subtotal;
+            document.getElementById("t-iva").textContent = data.iva;
+            document.getElementById("t-total").textContent = data.total;
+            document.getElementById("t-cash").textContent = data.total;
+            document.getElementById("t-change").textContent = "0";
+
+            const tbody = document.getElementById("ticket-products");
+            tbody.innerHTML = "";
+
+            data.products.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.qty}</td>
+                        <td>${p.name}</td>
+                        <td>$${p.price}</td>
+                        <td>$${p.total}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function closeTicket(){
+            document.getElementById("ticket-modal").style.display = "none";
+        }
+
+        // FUNCIONES DE CONTROL DEL HISTORIAL EXTENDIDO
+        function renderOrdersHistory() {
+            const tbody = document.getElementById('admin-orders-history');
+            const emptyState = document.getElementById('history-empty-state');
+            
+            if (!db.orders || db.orders.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            // Renderizado inverso para que los pedidos más recientes salgan arriba
+            tbody.innerHTML = db.orders.map((o, idx) => `
+                <tr class="hover:bg-pink-50/20 transition-colors">
+                    <td class="p-3 font-medium text-gray-700">${o.date} a las ${o.hour}</td>
+                    <td class="p-3 font-bold text-gray-800">${o.client}</td>
+                    <td class="p-3">${o.phone}</td>
+                    <td class="p-3 font-medium text-pink-500">${o.products[0].name}</td>
+                    <td class="p-3 uppercase"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${o.payment === 'sucursal' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${o.payment}</span></td>
+                    <td class="p-3 font-bold text-gray-800">$${o.total}</td>
+                    <td class="p-3 text-gray-400 italic max-w-xs truncate" title="${o.notes || 'Ninguna'}">${o.notes || 'Ninguna'}</td>
+                    <td class="p-3 text-center">
+                        <button onclick='reprintTicketFromHistory(${JSON.stringify(o)})' class="bg-gray-800 text-white px-3 py-1 rounded-lg text-[10px] font-bold hover:opacity-80 transition">Ver Ticket</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function reprintTicketFromHistory(orderData) {
+            openTicket(orderData);
+        }
+
+        function clearOrderHistory() {
+            if(confirm("¿Seguro que deseas vaciar por completo el historial de pedidos?")) {
+                db.orders = [];
+                saveDB();
+                renderOrdersHistory();
+                showToast("Historial vaciado con éxito 🧹");
+            }
+        }
+
+        function validateForm() {
+            const client = document.getElementById('order-name').value;
+            const phone = document.getElementById('order-whatsapp').value;
+            const hour = document.getElementById('order-time').value;
+
+            if(!client || !phone || !hour){
+                showToast("Completa todos los datos obligatorios 💖");
+                return false;
+            }
+            if(!/^\d{10}$/.test(phone)){
+                showToast("El WhatsApp debe tener 10 dígitos");
+                return false;
+            }
+            return true;
+        }
+
+        function getOrderDetails() {
+            const client = document.getElementById('order-name').value;
+            const phone = document.getElementById('order-whatsapp').value;
+            const productText = document.getElementById('order-product').value;
+            const payment = document.getElementById('order-payment').value;
+            const hour = document.getElementById('order-time').value;
+            const notes = document.getElementById('order-notes').value;
+
+            const priceMatch = productText.match(/\$(\d+)/);
+            const price = priceMatch ? parseFloat(priceMatch[1]) : 0;
+            const nameClean = productText.replace(/\(\$\d+\)/, '').trim();
+
+            const subtotal = price;
+            const iva = Math.round(subtotal * 0.16);
+            const total = subtotal + iva;
+
+            return {
+                client, phone, hour, notes, payment,
+                date: `${selectedDay}/${currentMonth + 1}/${currentYear}`,
+                subtotal, iva, total,
+                products: [{ qty: 1, name: nameClean, price: price, total: price }]
+            };
+        }
+
+        function clearForm() {
+            document.getElementById('order-name').value = "";
+            document.getElementById('order-whatsapp').value = "";
+            document.getElementById('order-time').value = "";
+            document.getElementById('order-notes').value = "";
+            if(document.getElementById('order-payment-proof')) document.getElementById('order-payment-proof').value = "";
+            if(document.getElementById('order-ref-img')) document.getElementById('order-ref-img').value = "";
+        }
+
+        function submitOrder() {
+            if(!validateForm()) return;
+            const data = getOrderDetails();
+            
+            // Persistir pedido en el historial local
+            if(!db.orders) db.orders = [];
+            db.orders.push(data);
+            saveDB();
+
+            openTicket(data);
+            showToast("¡Compra realizada con éxito! 🌸");
+            clearForm();
+            showSection('nosotros');
+        }
+
+        // CONTROLADOR PAYPAL DINÁMICO
+        function initPayPalButton() {
+            const container = document.getElementById('paypal-button-container');
+            container.innerHTML = ''; 
+            
+            if(!window.paypal) {
+                showToast("Error al cargar SDK de PayPal");
+                return;
+            }
+
+            paypal.Buttons({
+                onClick: function(data, actions) {
+                    if (!validateForm()) {
+                        return actions.reject();
+                    } else {
+                        return actions.resolve();
+                    }
+                },
+                createOrder: function(data, actions) {
+                    const info = getOrderDetails();
+                    return actions.order.create({
+                        purchase_units: [{
+                            amount: {
+                                currency_code: 'MXN',
+                                value: info.total.toString()
+                            }
+                        }]
+                    });
+                },
+                onApprove: function(data, actions) {
+                    return actions.order.capture().then(function(details) {
+                        showToast("Pago completado con PayPal 💖");
+                        const orderData = getOrderDetails();
+                        orderData.payment = "PayPal / Tarjeta";
+                        
+                        // Guardar en el historial local también desde flujo PayPal
+                        if(!db.orders) db.orders = [];
+                        db.orders.push(orderData);
+                        saveDB();
+
+                        openTicket(orderData);
+                        clearForm();
+                        showSection('nosotros');
+                    });
+                },
+                onError: function(err) {
+                    showToast("Hubo un error con el pago de PayPal 😿");
+                }
+            }).render('#paypal-button-container');
+        }
+
+        function saveDB() {
+            localStorage.setItem("kawaiiDB", JSON.stringify(db));
+        }
+
+        function loadDB() {
+            const saved = localStorage.getItem("kawaiiDB");
+            if(saved){
+                db = JSON.parse(saved);
+                // Asegurar que si la base de datos existía pero no tenía la propiedad, se inicialice vacía
+                if(!db.orders) db.orders = [];
+            }
+        }
+
+        window.onload = () => { 
+            loadDB();
+            renderCarousel();
+            renderCalendar();
+        };
+    </script>
+</body>
+</html>
